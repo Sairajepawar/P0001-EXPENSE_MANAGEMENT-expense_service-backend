@@ -4,48 +4,33 @@ import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Marshaller;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.fop.apps.*;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
-import software.amazon.awssdk.core.ResponseBytes;
-import software.amazon.awssdk.core.sync.ResponseTransformer;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.GetObjectRequest;
-import software.amazon.awssdk.services.s3.model.GetObjectResponse;
-import software.amazon.awssdk.services.s3.model.S3Object;
 
 import javax.xml.transform.*;
 import javax.xml.transform.sax.SAXResult;
 import javax.xml.transform.stream.StreamSource;
 import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 @Slf4j
 @Service
 public class PDFGeneratorService {
 
-    @Value("${aws.s3.template-bucket-name}")
-    private String S3_TEMPLATE_BUCKET;
-
-    @Value("${templates.pdf}")
-    private String TEMPLATE_NAME;
+    private static final String TEMPLATE_PATH = "templates/expense-report.xsl";
 
     private final FopFactory fopFactory;
     private final TransformerFactory transformerFactory;
-    private final S3Client s3Client;
 
-    public PDFGeneratorService(S3Client s3Client) throws Exception {
+    public PDFGeneratorService() throws Exception {
         // FopFactory is expensive — create once as a singleton
         this.fopFactory = FopFactory.newInstance(new File(".").toURI());
         this.transformerFactory = TransformerFactory.newInstance();
-        this.s3Client=s3Client;
     }
 
     public byte[] generateExpenseReport(ExpensesXml reportDTO) throws Exception {
         Source xmlSource = marshalToSource(reportDTO);
         try(ByteArrayOutputStream pdfOutput = new ByteArrayOutputStream()){
-            log.info("Key is {}",TEMPLATE_NAME);
+            log.info("Loading PDF template from classpath: {}", TEMPLATE_PATH);
             Transformer transformer = getTransformer();
             FOUserAgent userAgent = fopFactory.newFOUserAgent();
             Fop fop = fopFactory.newFop(
@@ -78,12 +63,8 @@ public class PDFGeneratorService {
     }
 
     private Transformer getTransformer() throws TransformerConfigurationException, IOException {
-        GetObjectRequest request = GetObjectRequest.builder()
-                .bucket(S3_TEMPLATE_BUCKET)
-                .key(TEMPLATE_NAME)
-                .build();
-        ResponseBytes<GetObjectResponse> response = s3Client.getObject(request, ResponseTransformer.toBytes());
-        try(InputStream is = response.asInputStream()) {
+        ClassPathResource template = new ClassPathResource(TEMPLATE_PATH);
+        try(InputStream is = template.getInputStream()) {
             Source xslSource = new StreamSource(is);
             Transformer transformer = transformerFactory.newTransformer(xslSource);
             return transformer;
