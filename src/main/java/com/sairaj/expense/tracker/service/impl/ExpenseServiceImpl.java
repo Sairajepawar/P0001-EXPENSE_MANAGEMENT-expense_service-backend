@@ -1,28 +1,17 @@
 package com.sairaj.expense.tracker.service.impl;
 
-import com.sairaj.expense.tracker.dto.CustomerUserDetail;
 import com.sairaj.expense.tracker.dto.ExpenseDetails;
-import com.sairaj.expense.tracker.dto.ExpenseXml;
-import com.sairaj.expense.tracker.dto.ExpensesXml;
 import com.sairaj.expense.tracker.exceptions.OwnershipViolationException;
 import com.sairaj.expense.tracker.model.Expense;
 import com.sairaj.expense.tracker.repository.ExpenseRepository;
-import com.sairaj.expense.tracker.service.ExcelGeneratorService;
-import com.sairaj.expense.tracker.service.PDFGeneratorService;
-import com.sairaj.expense.tracker.service.S3Service;
 import com.sairaj.expense.tracker.service.interfaces.ExpenseService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
-import org.springframework.cglib.core.Local;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,21 +22,12 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     private ExpenseRepository expenseRepository;
     private ModelMapper modelMapper;
-    private PDFGeneratorService pdfGeneratorService;
-    private S3Service s3Service;
-    private ExcelGeneratorService excelGeneratorService;
 
     public ExpenseServiceImpl(
             ExpenseRepository expenseRepository,
-            ModelMapper modelMappper,
-            PDFGeneratorService pdfGeneratorService,
-            S3Service s3Service,
-            ExcelGeneratorService excelGeneratorService){
+            ModelMapper modelMappper){
         this.expenseRepository = expenseRepository;
         this.modelMapper = modelMappper;
-        this.pdfGeneratorService = pdfGeneratorService;
-        this.s3Service = s3Service;
-        this.excelGeneratorService = excelGeneratorService;
     }
 
     @Override
@@ -110,79 +90,5 @@ public class ExpenseServiceImpl implements ExpenseService {
         return expenses.stream()
                 .map(expense -> modelMapper.map(expense,ExpenseDetails.class))
                 .toList();
-    }
-
-    @Override
-    public String exportExpenses(
-            LocalDate from,
-            LocalDate to,
-            String fileType,
-            UUID userId){
-        if(!fileType.equals("pdf") && !fileType.equals("xlsx")){
-            throw new IllegalArgumentException("Invalid Filetype");
-        }
-        String fileName = generateFileName(userId,from,to)+"."+fileType;
-        log.info("File name {}",fileName);
-        if(!s3Service.fileExists(fileName)){
-            log.info("File {} doesn't exists, starting report generation process",fileName);
-            List<ExpenseDetails> expenseDetails = listExpenses(from,to,userId);
-            byte[] expenseReport=null;
-            String contentType="application/";
-            if(fileType.equals("pdf")){
-                log.info("Starting Creation of PDF file");
-                expenseReport = loadPdfFile(expenseDetails);
-                contentType+="pdf";
-                log.info("Successful creation of PDF file");
-            }
-            if(fileType.equals("xlsx")){
-                log.info("Starting Creation of XLSX file");
-                expenseReport = loadXlsxFile(expenseDetails);
-                contentType+="vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-                log.info("Successful creation of XLSX file");
-            }
-            log.info("Report generated successfully");
-            s3Service.uploadByteArray(expenseReport,fileName,contentType);
-            log.info("Report Uploaded Successfully");
-        }
-        return s3Service.retriveFile(fileName);
-
-    }
-    private String generateFileName(UUID userId,LocalDate from,LocalDate to){
-        String name = userId.toString();
-        name+="-";
-        if(from==null || to==null){
-            name+="Complete";
-        }
-        else{
-            name+=from.toString()+"-"+to.toString();
-        }
-        return name;
-    }
-
-    private byte[] loadPdfFile(List<ExpenseDetails> expenseDetails){
-        ExpensesXml expensesXml = new ExpensesXml();
-        expensesXml.setExpenses(expenseDetails
-                .stream()
-                .map(expense -> modelMapper.map(expense, ExpenseXml.class))
-                .toList());
-        byte[] expenseReport;
-        try {
-            expenseReport = pdfGeneratorService.generateExpenseReport(expensesXml);
-        } catch (Exception e) {
-            log.error("Failed to generate pdf");
-            throw new RuntimeException(e);
-        }
-        return expenseReport;
-    }
-
-    private byte[] loadXlsxFile(List<ExpenseDetails> expenseDetails){
-        byte[] expenseReport=null;
-        try {
-            expenseReport = excelGeneratorService.generateExcel(expenseDetails);
-        } catch (Exception e) {
-            log.error("Failed to generate xlsx");
-            throw new RuntimeException(e);
-        }
-        return expenseReport;
     }
 }

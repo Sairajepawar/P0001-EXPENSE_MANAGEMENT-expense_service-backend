@@ -1,43 +1,31 @@
 package com.sairaj.expense.tracker.service;
 
-import com.sairaj.expense.tracker.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
-import java.time.LocalDate;
 import java.util.Date;
 import java.util.UUID;
 
+/**
+ * Validates JWTs issued by the authentication service.
+ * Token generation is intentionally not part of this service.
+ */
 @Component
 public class JwtService {
 
     @Value("${security.jwt.secret}")
     private String SECRET;
 
-    private final long EXPIRATION_TIME = 1000*60*60; //1 hour
-
     public Key getKey(){
         return Keys.hmacShaKeyFor(SECRET.getBytes());
     }
 
-    public String generateToken(UUID id){
-        return Jwts.builder()
-                .setSubject(id.toString())
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis()+EXPIRATION_TIME))
-                .signWith(getKey(), SignatureAlgorithm.HS256)
-                .compact();
-    }
-
-    public String extractUsername(String token){
-        return extractAllClaims(token).getSubject();
+    public UUID extractUserId(String token){
+        return UUID.fromString(extractAllClaims(token).getSubject());
     }
 
     public boolean isTokenExpired(String token){
