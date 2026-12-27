@@ -12,25 +12,11 @@ import java.time.LocalDate;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(EmailAlreadyExistException.class)
-    public ResponseEntity<?> handleEmailAlreadyExistException(EmailAlreadyExistException emailAlreadyExistException){
-        ErrorResponse errorResponse = ErrorResponse.builder().message(emailAlreadyExistException.getMessage()).date(LocalDate.now()).build();
-        return ResponseEntity
-                .status(emailAlreadyExistException.getStatusCode())
-                .body(errorResponse);
-    }
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleMethodArgumentNotValidException(MethodArgumentNotValidException methodArgumentNotValidException){
         ErrorResponse errorResponse = ErrorResponse.builder().message(methodArgumentNotValidException.getMessage()).date(LocalDate.now()).build();
         return ResponseEntity
                 .status(methodArgumentNotValidException.getStatusCode())
-                .body(errorResponse);
-    }
-    @ExceptionHandler(InvalidCrendentialException.class)
-    public ResponseEntity<?> handleInvalidCrendentialException(InvalidCrendentialException invalidCrendentialException){
-        ErrorResponse errorResponse = ErrorResponse.builder().message(invalidCrendentialException.getMessage()).date(LocalDate.now()).build();
-        return ResponseEntity
-                .status(invalidCrendentialException.getStatusCode())
                 .body(errorResponse);
     }
     @ExceptionHandler(EntityNotFoundException.class)
