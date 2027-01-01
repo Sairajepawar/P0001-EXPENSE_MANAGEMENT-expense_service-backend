@@ -215,7 +215,8 @@ components:
           format: date-time
           description: >-
             Expense timestamp in UTC ISO-8601 format. Optional on create; if
-            omitted, the server uses the current UTC date and time.
+            omitted, the server uses the current UTC date and time. Must not be
+            in the future.
           example: 2026-12-15T10:30:00Z
     ErrorResponse:
       type: object

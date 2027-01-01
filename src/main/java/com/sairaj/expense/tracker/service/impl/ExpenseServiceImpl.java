@@ -32,9 +32,13 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public void createExpense(ExpenseDetails expenseDetails, UUID userId){
+        Instant now = Instant.now();
+        if (expenseDetails.getExpenseDate() != null && expenseDetails.getExpenseDate().isAfter(now)) {
+            throw new IllegalArgumentException("expenseDate must not be in the future");
+        }
         Expense expense = modelMapper.map(expenseDetails,Expense.class);
         if (expense.getExpenseDate() == null) {
-            expense.setExpenseDate(Instant.now());
+            expense.setExpenseDate(now);
         }
         expense.setUserid(userId);
         expenseRepository.save(expense);
