@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.UUID;
 
 @Data
@@ -26,5 +26,5 @@ public class ExpenseDetails {
             max = 255
     )
     private String description;
-    private LocalDate expenseDate;
+    private Instant expenseDate;
 }

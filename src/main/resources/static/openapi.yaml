@@ -147,19 +147,19 @@ paths:
         - name: from
           in: query
           required: false
-          description: Start date (inclusive). Must be supplied together with `to`.
+          description: Start timestamp in UTC ISO-8601 format (inclusive). Must be supplied together with `to`.
           schema:
             type: string
-            format: date
-            example: 2026-01-01
+            format: date-time
+            example: 2026-01-01T00:00:00Z
         - name: to
           in: query
           required: false
-          description: End date (inclusive). Must be supplied together with `from`.
+          description: End timestamp in UTC ISO-8601 format (inclusive). Must be supplied together with `from`.
           schema:
             type: string
-            format: date
-            example: 2026-12-31
+            format: date-time
+            example: 2026-12-31T23:59:59Z
       responses:
         '200':
           description: >-
@@ -212,8 +212,11 @@ components:
           example: Lunch with Friends
         expenseDate:
           type: string
-          format: date
-          example: 2026-12-15
+          format: date-time
+          description: >-
+            Expense timestamp in UTC ISO-8601 format. Optional on create; if
+            omitted, the server uses the current UTC date and time.
+          example: 2026-12-15T10:30:00Z
     ErrorResponse:
       type: object
       required:

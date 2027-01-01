@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -22,7 +22,7 @@ public class Expense {
     @NotBlank
     private String description;
     @NotNull
-    private LocalDate expenseDate;
+    private Instant expenseDate;
     @NotNull
     private UUID userid;
 }

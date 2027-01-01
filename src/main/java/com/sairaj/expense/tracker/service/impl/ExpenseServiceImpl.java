@@ -11,7 +11,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,7 +33,9 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     public void createExpense(ExpenseDetails expenseDetails, UUID userId){
         Expense expense = modelMapper.map(expenseDetails,Expense.class);
-        expense.setExpenseDate(LocalDate.now());
+        if (expense.getExpenseDate() == null) {
+            expense.setExpenseDate(Instant.now());
+        }
         expense.setUserid(userId);
         expenseRepository.save(expense);
     }
@@ -71,8 +73,8 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public List<ExpenseDetails> listExpenses(
-            LocalDate from,
-            LocalDate to,
+            Instant from,
+            Instant to,
             UUID userId){
         List<Expense> expenses;
         if(from==null && to==null){

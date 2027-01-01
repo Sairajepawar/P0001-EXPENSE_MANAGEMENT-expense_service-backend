@@ -4,11 +4,12 @@ import com.sairaj.expense.tracker.dto.AuthenticatedUser;
 import com.sairaj.expense.tracker.dto.ExpenseDetails;
 import com.sairaj.expense.tracker.service.interfaces.ExpenseService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -52,8 +53,8 @@ public class ExpenseController {
     //list
     @GetMapping("/list")
     public ResponseEntity<List<ExpenseDetails>> listExpenses(
-            @RequestParam(required = false) LocalDate from,
-            @RequestParam(required = false) LocalDate to,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
             @AuthenticationPrincipal AuthenticatedUser userDetail){
         List<ExpenseDetails> expenseDetails = expenseService.listExpenses(from,to,userDetail.getId());
         return ResponseEntity.ok(expenseDetails);
