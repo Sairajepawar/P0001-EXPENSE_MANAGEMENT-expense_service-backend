@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -69,6 +70,22 @@ public class ExpenseServiceImpl implements ExpenseService {
                 case "amount" -> expense.setAmount(mapper.convertValue(update.getValue(), Double.class));
                 case "category" -> expense.setCategory(mapper.convertValue(update.getValue(),String.class));
                 case "description" -> expense.setDescription(mapper.convertValue(update.getValue(),String.class));
+                case "expenseDate" -> {
+                    Object value = update.getValue();
+                    if (value == null) {
+                        throw new IllegalArgumentException("expenseDate must not be null");
+                    }
+                    Instant expenseDate;
+                    try {
+                        expenseDate = Instant.parse(value.toString());
+                    } catch (DateTimeParseException e) {
+                        throw new IllegalArgumentException("expenseDate must be a valid ISO-8601 UTC timestamp");
+                    }
+                    if (expenseDate.isAfter(Instant.now())) {
+                        throw new IllegalArgumentException("expenseDate must not be in the future");
+                    }
+                    expense.setExpenseDate(expenseDate);
+                }
                 default -> throw new IllegalArgumentException("Not allowed: " + update.getKey());
             }
         }

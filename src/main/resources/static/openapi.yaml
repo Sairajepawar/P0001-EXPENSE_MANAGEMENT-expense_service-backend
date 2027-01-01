@@ -109,6 +109,13 @@ paths:
                 description:
                   type: string
                   example: Lunch with Friends
+                expenseDate:
+                  type: string
+                  format: date-time
+                  description: >-
+                    Expense timestamp in UTC ISO-8601 format. Must not be in the
+                    future.
+                  example: 2026-12-15T10:30:00Z
       responses:
         '200':
           description: Expense Edited Successful
